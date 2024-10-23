@@ -29,7 +29,7 @@ devtools::install_github(c("liuyanguu/SHAPforxgboost", "myles-lewis/locuszoomr")
 
 Ensure that all data is in the `cv2f/data/` directory prior to running the workflow. Download from https://mskcc.box.com/s/9gn1h0etn8efo8hlnven3qz1qufupm6m
 
-### cV2F metric
+### cV2F Metric
 
 The cV2F metric generates metric for the cV2F model. This metric can be generated independently of all other parts of the workflow. The workflow generates one output file with the suffix .metrics. The output file will contain the following columns:
 
@@ -65,7 +65,10 @@ Rscript run_cv2f_MAF5LDmatch_metrics.R --positive_set $positive_set --negative_s
 --bimpath $bimpath --mafpath $mafpath --ldblockspath $ldblockspath --output_metrics $output_metrics
 ```
 
-### cV2f comparisons metric
+The model can be adjusted to be trait-specific or trait-agnostic depending on the set of features provided.
+
+
+### cV2F Comparisons Metric
 
 The cV2F comparisons metric determines the validation of a set of SNPs that is (potentially) different to the set of SNPs trained by the cV2F model. This training and validation is done chromosome wise. This metric can be generated independently of all other parts of the workflow. The workflow generates one output file with the suffix .metrics. The output file will contain the following columns:
 
@@ -99,12 +102,15 @@ mafpath="../data/MAF_features_Aug032022.txt" # Path and prefix of the frequency 
 ldblockspath="../data/LAVA_LDblocks_published.txt" # Path and prefix of the LD blocks file
 output_metrics="../results/metric/mwe_baseline.metrics" # Path of the output AUROC/AUPRC metrics file
 
-Rscript run_cv2f_MAF5LDmatch_metrics.R --positive_set_train $positive_set_train --negative_set_train $negative_set_train \
+Rscript run_cv2f_MAF5LDmatch_metrics_comparisons.R --positive_set_train $positive_set_train --negative_set_train $negative_set_train \
 --positive_set_test $positive_set_test --negative_set_test $negative_set_test \
 --feature_file $feature_file --bimpath $bimpath --mafpath $mafpath --ldblockspath $ldblockspath --output_metrics $output_metrics
 ```
 
-### cV2F score
+The model can be adjusted to be trait-specific or trait-agnostic depending on the set of features provided.
+
+
+### cV2F Score
 
 Each cV2F score file contains the scores for all variants within the 1000G for a particular chromosome. This score can be generated independently of all other parts of the workflow. The workflow generates one output file per chromosome with the suffix .cv2f.txt. Each output file will contain the following columns:
 
@@ -140,8 +146,63 @@ ldblockspath="../data/LAVA_LDblocks_published.txt" # Path and prefix of the LD b
 output_metrics="../results/score/mwe_baseline.22.cv2f" # Path of the output AUROC/AUPRC metrics file
 chrm=22
 
-Rscript run_cv2f_MAF5LDmatch_metrics.R --positive_set $positive_set --negative_set $negative_set --feature_file $feature_file \
+Rscript run_cv2f_MAF5LDmatch_cv2f_scores.R --positive_set $positive_set --negative_set $negative_set --feature_file $feature_file \
 --bimpath $bimpath --mafpath $mafpath --ldblockspath $ldblockspath --output_metrics $output_metrics --chrm $chrm
 ```
 
+The model can be adjusted to be trait-specific or trait-agnostic depending on the set of features provided.
 
+
+### SuSIE Fine-mapping
+
+SuSIE finemap will perform functionally informed fine-mapping of variants associated with 110 UK Biobank diseases/traits. Each file outputted corresponds to the fine-mapped variants of a single disease/trait. 
+
+To run:
+
+Ensure that scores have been generated across all 22 autosomes for the model being used. Within the Conda environment go under `cv2f/SuSIE_finemap`. Run the script as:
+```
+Rscript cV2F_func_finemap_EMS.R
+``` 
+
+This will fine-map variants with the mwe provided in the data. In order to use adjust the parameters for your own data make adjustments to the following as necessary:
+```
+trait="UKBB.FEV1FVC.SuSiE" # Biosample names.
+finemappath="../data/ukbb-finemapping" # Path to directory of finemapped traits
+bimpath="../data/1000G_BIMS_hg38/1000G.EUR.QC." # Path and prefix of the bimfile of the BIMFILE
+cv2fpath="../results/score/mwe_baseline." # Path and prefix of cv2f scores files
+output_finemap="../results/SuSIE_finemap/EMS_all_cV2F" # Output path to directory of results
+
+Rscript cV2F_func_finemap_EMS.R --trait $trait --finemappath $finemappath --bimpath $bimpath --cv2fpath $cv2fpath --output_finemap $output_finemap
+```
+
+The model can be adjusted to be trait-specific or trait-agnostic depending on the model used to generate the scores. The biosample can be chosen from any of those provided in the data/biosamples.txt with the current mwe data.
+
+
+
+## Additional
+
+### Plotting of Fine-mapped Variant
+
+We can plot the fine-mapped results centered around a specific variant within a specific disease/trait.
+
+To run:
+
+Ensure that SuSIE fine-mapping has been run for the disease/trait. If observing fine-mapping using a tissue-specific model ensure that fine-mapping has also been done for the tissue-agnostic model. Within the Conda environment go under `cv2f/finemapped_variant_plotting`. Run the script as:
+```
+Rscript cv2f_plot.R
+``` 
+
+This will generate a plot with the mwe provided in the data. In order to use adjust the parameters for your own data make adjustments to the following as necessary:
+```
+tissue="ALL" # Whether we are using tissue/tissue-agnostic finemapped results. Currently only supports ALL, BLOOD, and LIVER
+trait="FEV1FVC" # The complex trait from summary statistic
+rsid="rs17168118" # The rsid of the variant to center
+outputcell="../results/plots" # Output folder for the plot
+cv2f_dir="../results/SuSIE_finemap/EMS_all_cV2F" # Directory of variants finemapped with cV2F scores
+trait_cv2f_dir="../results/SuSIE_finemap/EMS_all_Liver_cV2F" # Directory of variants finemapped with trait specific cV2F score. Only required if not tissue-agnostic
+sumstats_dir="../data/sumstats/sumstats_Dey" # Directory of GWAS summary stats
+bimpath="Path and prefix of the bimfile of the BIMFILE" # Path and prefix of the bimfile of the BIMFILE
+
+Rscript cv2f_plot.R --tissue $tissue --trait $trait --rsid $rsid --outputcell $outputcell --cv2f_dir $cv2f_dir \
+--trait_cv2f_dir $trait_cv2f_dir --sumstats_dir $sumstats_dir --bimpath $bimpath
+```
