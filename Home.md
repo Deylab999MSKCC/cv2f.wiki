@@ -2,17 +2,6 @@
 
 This repository contains a workflow for the cV2F method.
 
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Usage](#usage)
-  - [Data](#Data)
-  - [cV2F metric](#cV2F metric)
-  - [cV2F comparisons metric](#cV2F comparisons metric)
-  - [cV2F score](#cV2F score)
-
 ## Installation
 
 Ensure you have Conda installed. If not, you can install it from [here](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html).
