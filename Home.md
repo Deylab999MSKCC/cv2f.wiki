@@ -155,7 +155,7 @@ The model can be adjusted to be trait-specific or trait-agnostic depending on th
 
 ### SuSIE Fine-mapping
 
-SuSIE finemap will perform functionally informed fine-mapping of variants associated with 110 UK Biobank diseases/traits. Each file outputted corresponds to the fine-mapped variants of a single disease/trait. 
+SuSIE finemap will perform functionally informed fine-mapping of variants associated with [110 UK Biobank diseases/traits](gs://finucane-requester-pays/ukbb-finemapping/). Each file outputted corresponds to the fine-mapped variants of a single disease/trait. 
 
 To run:
 
