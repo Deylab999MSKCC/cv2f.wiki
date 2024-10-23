@@ -73,7 +73,7 @@ Rscript run_cv2f_MAF5LDmatch_cv2f_scores.R --positive_set $positive_set --negati
 The model can be adjusted to be trait-specific or trait-agnostic depending on the set of features provided.
 
 
-### cV2F Metric
+### Calculate Performance Metrics
 
 This step generates performance metrics for the cV2F model. The workflow generates one output file with the suffix .metrics. The output file will contain the following columns:
 
@@ -90,7 +90,7 @@ Example output file header:
 
 To run:
 
-Within the Conda environment go under `cv2f/metric`. Run the script as:
+Within the Conda environment go under `cv2f/metric`. Run the script as (~15 to 20 minute runtime on 1 standard CPU):
 ```
 Rscript run_cv2f_MAF5LDmatch_metrics.R
 ``` 
@@ -114,7 +114,7 @@ The model can be adjusted to be trait-specific or trait-agnostic depending on th
 
 ### cV2F Comparisons Metric
 
-The cV2F comparisons metric determines the validation of a set of SNPs that is (potentially) different to the set of SNPs trained by the cV2F model. This training and validation is done chromosome wise. This metric can be generated independently of all other parts of the workflow. The workflow generates one output file with the suffix .metrics. The output file will contain the following columns:
+The cV2F comparisons metric determines the validation of a set of SNPs that is (potentially) different to the set of SNPs trained by the cV2F model. This training and validation is done chromosome wise. The workflow generates one output file with the suffix .metrics. The output file will contain the following columns:
 
 1-AUROC.mean: Mean Area Under the Receiver Operating Characteristic curve. This metric evaluates the ability of the model to discriminate between positive and negative classes. 
 
@@ -154,9 +154,9 @@ Rscript run_cv2f_MAF5LDmatch_metrics_comparisons.R --positive_set_train $positiv
 The model can be adjusted to be trait-specific or trait-agnostic depending on the set of features provided.
 
 
-### SuSIE Fine-mapping
+### Performing cV2F Integrative Fine-mapping
 
-SuSIE finemap will perform functionally informed fine-mapping of variants associated with 110 UK Biobank diseases/traits. Fine-mapped traits provided within the data was obtained from `gs://finucane-requester-pays/ukbb-finemapping/`. Each file outputted corresponds to the fine-mapped variants of a single disease/trait. 
+We perform post-hoc functional fine-mapping of 110 UK Biobank diseases/traits using the cV2F score following a similar strategy as the Expression Modifier Score (EMS) (Wang et al 2021 Nat. Commun.) paper. Baseline credible sets for this integrative functional fine-mapping were obtained from Hilary Finucane Lab shared data (Kanai et al 2021 medRxiv) (`gs://finucane-requester-pays/ukbb-finemapping/`). Each file outputted corresponds to the fine-mapped variants for a single disease/trait. 
 
 To run:
 
@@ -179,10 +179,7 @@ Rscript cV2F_func_finemap_EMS.R --trait $trait --finemappath $finemappath --bimp
 The model can be adjusted to be trait-specific or trait-agnostic depending on the model used to generate the scores. The biosample can be chosen from any of those provided in the data/biosamples.txt with the current mwe data.
 
 
-
-## Additional
-
-### Plotting of Fine-mapped Variant
+### Visualization of cV2F Fine-mapping
 
 We can plot the fine-mapped results centered around a specific variant within a specific disease/trait.
 
